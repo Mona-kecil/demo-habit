@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
@@ -14,6 +14,8 @@ import { Plus, BarChart3, Target, Calendar, FastForward } from "lucide-react";
 export default function HabitTracker() {
 	const [showForm, setShowForm] = useState(false);
 	const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
+	const [mounted, setMounted] = useState(false);
+	useEffect(() => setMounted(true), []);
 	const habits = useHabitStore((state) =>
 		state.habits.filter((h) => h.isActive),
 	);
@@ -39,6 +41,8 @@ export default function HabitTracker() {
 			day: "numeric",
 		});
 	};
+
+	if (!mounted) return null;
 
 	return (
 		<div className="min-h-screen bg-background">

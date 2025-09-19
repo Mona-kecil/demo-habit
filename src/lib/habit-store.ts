@@ -266,6 +266,7 @@ export const useHabitStore = create<HabitStore>((set, get) => ({
 
     // Sort entries chronologically for streak calculation
     const chronologicalEntries = [...habitEntries].reverse()
+    // biome-ignore lint/complexity/noForEach: <explanation>
     chronologicalEntries.forEach((entry) => {
       if (entry.completed) {
         tempStreak++
@@ -419,30 +420,17 @@ export const useHabitStore = create<HabitStore>((set, get) => ({
       const updatedEntries = [...state.entries]
       const newDateStr = newDate.toISOString().slice(0, 10)
 
+    // biome-ignore lint/complexity/noForEach: <explanation>
       state.habits.forEach((habit) => {
-        // Check if this habit should be available on the new day
-        let shouldReset = false
+        // Only reset daily habits each new day. Non-daily refresh only on their due dates via user action.
+        if (habit.interval !== "daily") return
 
-        if (habit.interval === "daily") {
-          shouldReset = true
-        } else if (habit.interval === "weekly" && newDate.getDay() === 0) {
-          shouldReset = true
-        } else if (habit.interval === "monthly" && newDate.getDate() === 1) {
-          shouldReset = true
-        } else if (typeof habit.interval === "number") {
-          // For custom intervals, check if it's time for this habit
-          const daysSinceCreation = Math.floor((newDate.getTime() - habit.createdAt.getTime()) / (1000 * 60 * 60 * 24))
-          shouldReset = daysSinceCreation % habit.interval === 0
-        }
-
-        if (shouldReset) {
-          // Remove any existing entry for this date to reset the habit
-          const existingEntryIndex = updatedEntries.findIndex(
-            (entry) => entry.habitId === habit.id && entry.date === newDateStr,
-          )
-          if (existingEntryIndex >= 0) {
-            updatedEntries.splice(existingEntryIndex, 1)
-          }
+        // Remove any existing entry for this date to reset the daily habit
+        const existingEntryIndex = updatedEntries.findIndex(
+          (entry) => entry.habitId === habit.id && entry.date === newDateStr,
+        )
+        if (existingEntryIndex >= 0) {
+          updatedEntries.splice(existingEntryIndex, 1)
         }
       })
 
